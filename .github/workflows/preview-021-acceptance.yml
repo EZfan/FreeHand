@@ -31,7 +31,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-          fetch-depth: 2
+          # The release commit is no longer the direct parent of the acceptance branch.
+          fetch-depth: 0
       - name: Require the tagged source, not a newer desktop or CLI
         run: git diff --exit-code 455669e5320e6da19cb6c4835992adac763d4bf7 HEAD -- desktop src tests
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4

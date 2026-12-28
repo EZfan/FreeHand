@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import http.client
 import json
 import os
 import shutil
@@ -62,6 +63,13 @@ class Window:
 def opened(build, env, version, client=None):
     profile = build.root / 'profile'
     (profile / 'DevToolsActivePort').unlink(missing_ok=True)
+    if client:
+        close_request = profile / 'close-request'
+        close_request.unlink(missing_ok=True)
+    image = build.kind == 'AppImage' and not client
+    if image:
+        # The runner has no FUSE. Keep the extracted CLI in this test's TMPDIR while its daemon outlives the UI.
+        env = dict(env, APPIMAGE_EXTRACT_AND_RUN='1', NO_CLEANUP='1')
     args = [str(build.app)] if not client else client
     args = [*args, f'--user-data-dir={profile}', '--remote-debugging-port=0', '--disable-gpu']
     if sys.platform == 'linux':
@@ -79,8 +87,13 @@ def opened(build, env, version, client=None):
         try:
             window.wait(f'view.overview.version === "{version}" && document.documentElement.dataset.theme === "light"')
             yield window
-            window.evaluate('void setTimeout(() => window.close(), 100)')
+            if client:
+                close_request.touch(exist_ok=False)
+            else:
+                window.evaluate('void setTimeout(() => window.close(), 100)')
             check(proc.wait(timeout=90) == 0, 'Desktop exit failed')
+            if image:
+                check_image_service(build, version)
         finally:
             window.ws.close()
     finally:
@@ -93,6 +106,16 @@ def opened(build, env, version, client=None):
                 proc.wait()
 
 
+def check_image_service(build, version):
+    # A successful ping alone misses a deleted executable: the next terminal needs to spawn it again.
+    service = status()
+    check(service and service['version'] == version, 'AppImage service did not survive closing the window')
+    cli = Path(f"/proc/{service['pid']}/exe").readlink()
+    check(cli.is_relative_to(build.root / 'temp') and os.access(cli, os.X_OK), 'Extracted service CLI disappeared')
+    check(digest(cli) == digest(build.cli), 'Daemon CLI differs from the verified AppImage')
+    print('AppImage service CLI still executable after window close:', version)
+
+
 def status():
     state = daemon.read_state()
     return daemon.ping(state) if state else None
@@ -101,8 +124,24 @@ def status():
 def stop():
     state = daemon.read_state()
     if state and daemon.ping(state):
-        daemon._call(state, '/api/shutdown', {})
-    wait_for(lambda: not daemon.read_state(), 'Service did not stop')
+        try:
+            daemon._call(state, '/api/shutdown', {})
+        except (http.client.RemoteDisconnected, http.client.IncompleteRead):
+            # The old server can exit before its reply drains. A lost reply alone never means success.
+            print('Incomplete shutdown reply; checking the original service')
+
+    def stopped():
+        if daemon.state_path().exists() or (state and daemon.ping(state) is not None):
+            return False
+        if state and sys.platform == 'darwin':
+            try:
+                os.kill(state['pid'], 0)
+            except ProcessLookupError:
+                return True
+            return False
+        return True
+
+    wait_for(stopped, 'Service did not stop')
 
 
 def restored(page, sid):
@@ -202,8 +241,6 @@ def main(kind, folder):
             ('FREEHAND_', 'GITHUB_', 'GH_', 'COPILOT_', 'OPENAI_', 'ANTHROPIC_', 'ACTIONS_', 'ELECTRON_'))}
         env.update(HOME=str(root), FREEHAND_HOME=str(home), CFFIXED_USER_HOME=str(root), TMPDIR=str(root / 'temp'),
                    FREEHAND_WEB_IDLE_S='45', XDG_CONFIG_HOME=str(root / 'config'), XDG_CACHE_HOME=str(root / 'cache'))
-        if kind == 'AppImage':
-            env['APPIMAGE_EXTRACT_AND_RUN'] = '1'
         config = dict(api_base=model.url, session_titles='off', web_theme='light', projects={str(project): 'trusted'})
         (home / 'config.json').write_text(json.dumps(config))
         (profile / 'state.json').write_text(json.dumps({'folder': str(project)}))

@@ -116,7 +116,19 @@ def upgrade(build, new, env, opened, restored, sid, status, terminal, turn):
                     check(page.evaluate('freehandDesktop.automaticUpdates(true)') is True, 'Could not recheck DMG')
                     wait_for(lambda: log().count('checked') == 2, 'No DMG recheck')
                     check(len(downloads) == 2 and digest(cache) == expected, 'Bad cache not repaired')
-        print('Client events:', log(), 'requests:', len(downloads))
+        trace = log()
+        print('Client events:', trace, 'requests:', len(downloads))
+        check('close' in trace, 'Missing native close event')
+        if build.mac:
+            check('apply' not in trace, 'Mac attempted an in-place upgrade')
+        else:
+            check(trace.count('apply') == 1, 'Staged update did not enter the native close handler once')
+            if mode == 'damage':
+                check('ping' not in trace, 'Damaged cache passed verification on exit')
+            if mode in ('refuse', 'idle'):
+                start = trace.index('apply') + 1
+                expected_exit = ['ping', 'idle', 'saved', 'ping', 'idle', 'shutdown-request', 'shutdown']
+                check(trace[start:start + len(expected_exit)] == expected_exit, 'Unsafe idle shutdown sequence')
 
     with feed(new) as (source, downloads):
         attempt('damage', download=True)
@@ -124,7 +136,7 @@ def upgrade(build, new, env, opened, restored, sid, status, terminal, turn):
         for name, active in [('terminal', terminal), ('turn', turn)]:
             with active:
                 attempt(name, download=name == 'terminal' and not build.mac)
-                check('shutdown' not in log(), 'Tried to shut down a busy service')
+                check('shutdown-request' not in log() and 'shutdown' not in log(), 'Tried to shut down a busy service')
                 if not build.mac:
                     check('busy' in log(), 'Did not detect the busy service')
         if build.mac:

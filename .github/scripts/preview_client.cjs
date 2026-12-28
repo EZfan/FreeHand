@@ -6,6 +6,16 @@ const path = require('node:path');
 const updates = require('./updates');
 const { asset, source, mode, kind } = require('./fixture.json');
 const record = (key) => fs.appendFileSync(path.join(__dirname, 'events'), key + '\n');
+// Renderer window.close() can destroy the page without the BrowserWindow close event used by the updater.
+app.once('browser-window-created', (_, win) => {
+  const request = path.join(app.getPath('userData'), 'close-request');
+  win.once('close', () => record('close'));
+  const timer = setInterval(() => {
+    if (!fs.existsSync(request)) return;
+    clearInterval(timer);
+    win.close();
+  }, 50);
+});
 // Resolve the production asset first. Only this fixture serves the selected bytes from loopback.
 const select = updates.installerURL;
 updates.installerURL = (release, ...args) => {
@@ -26,10 +36,13 @@ background.createBackground = (options) => {
   options.reveal = (file) => { assert.equal(path.basename(file), asset.name); record('reveal'); };
   const call = options.callService;
   options.callService = async (...args) => {
+    record(args[0] === '/api/shutdown' ? 'shutdown-request' : 'ping');
     const result = await call(...args);
     record(args[0] === '/api/shutdown' ? 'shutdown' : result.busy ? 'busy' : 'idle');
     return result;
   };
+  const save = options.saveDrafts;
+  options.saveDrafts = async () => { await save(); record('saved'); };
   if (mode === 'refuse') {
     const refuse = () => { record('refused'); throw new Error('Simulated authorization refusal'); };
     options.install = options.launch = refuse;
@@ -42,6 +55,8 @@ background.createBackground = (options) => {
     };
   }
   const instance = create(options);
+  const apply = instance.apply;
+  instance.apply = () => { record('apply'); return apply(); };
   const check = instance.check;
   instance.check = async () => { await check(); record(instance.ready() ? 'ready' : 'checked'); };
   return instance;
