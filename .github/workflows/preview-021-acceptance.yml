@@ -1,0 +1,81 @@
+name: Verify v0.2.1 desktop installers (one-off)
+on:
+  push:
+    branches: [ci/desktop-021-acceptance]
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upgrade:
+    name: Upgrade (${{ matrix.kind }})
+    if: github.repository == 'microsoft/FreeHand'
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, kind: arm64}
+          - {os: macos-15-intel, kind: intel}
+          - {os: windows-2025, kind: windows}
+          - {os: ubuntu-24.04, kind: AppImage}
+          - {os: ubuntu-24.04, kind: deb}
+          - {os: ubuntu-24.04, kind: rpm}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Require the tagged source, not a newer desktop or CLI
+        run: git diff --exit-code 455669e5320e6da19cb6c4835992adac763d4bf7 HEAD -- desktop src tests
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Freehand-${{ matrix.os }}
+          path: installers
+          run-id: 52264996948
+          github-token: ${{ github.token }}
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          enable-cache: false
+      - name: Fetch the previous public installer and verify both release digests
+        run: uv run --no-project --python 3.12 python .github/scripts/preview_installers.py "$KIND" installers
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Prepare the disposable Electron client and run the offline update checks
+        working-directory: desktop
+        run: |
+          npm ci --ignore-scripts
+          node node_modules/electron/install.js
+          npm run test:updates
+      - name: Exercise the native Mac or Windows installer
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        if: runner.os != 'Linux'
+        run: uv run --no-project --python 3.12 python -u .github/scripts/preview_acceptance.py "$KIND" installers
+      - name: Exercise AppImage or apt under a virtual display
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        if: matrix.kind == 'AppImage' || matrix.kind == 'deb'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgtk-3-0t64 libasound2t64 libnss3 libgbm1
+          xvfb-run -a uv run --no-project --python 3.12 python -u \
+            .github/scripts/preview_acceptance.py "$KIND" installers
+      - name: Exercise dnf in a clean Fedora container with a virtual display
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        if: matrix.kind == 'rpm'
+        run: |
+          docker run --rm -v "$PWD:/test:ro" -w /test -e RUNNER_ENVIRONMENT \
+            fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c bash -eu -c '
+              dnf install -y python3 git shadow-utils xorg-x11-server-Xvfb xauth procps-ng
+              useradd -m demo
+              python3 -Bu .github/scripts/preview_acceptance.py rpm installers
+            '
