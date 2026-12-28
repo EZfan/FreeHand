@@ -229,6 +229,15 @@ def test_legacy_chain_migrates_only_after_live_anchors_are_pinned(store, monkeyp
     store._git("update-ref", "HEAD", initial)
     store._git("update-ref", "-d", snapshot_gc.PIN + initial)
     store._git("commit", "--allow-empty", "-qm", "legacy tip")
+    # Reproduce subprocess text-mode newline translation on Windows, also on POSIX runners.
+    run = snapshots._Store._git
+
+    def windows_input(*args, **kwargs):
+        if "--stdin" in args:
+            kwargs["stdin"] = kwargs["stdin"].replace("\n", "\r\n")
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(snapshots._Store, "_git", windows_input)
     advance = time.time() + 2 * 86400
     monkeypatch.setattr(time, "time", lambda: advance)
     assert not any("skipped" in s for s in snapshot_gc.maintain(store.git_dir))
@@ -279,3 +288,20 @@ def test_upgrade_reconsiders_old_one_mib_exclusions_but_respects_gitignore(store
     current = store.checkpoint("upgraded")
     assert exclude.read_text().startswith("# git template\n")
     assert store._git("ls-tree", "--name-only", current).splitlines() == [".gitignore", "data.csv"]
+
+
+def test_nested_private_state_is_not_part_of_the_turn(tmp_path, isolated_home):
+    store = Snapshots(session.create(tmp_path, interactive=True), tmp_path)
+    private = isolated_home / "internal.txt"
+    private.write_text("before")
+    # An old index may already track Freehand's files, even its own changing object store.
+    store._git("init", "-q")
+    store._git("add", "--", private.relative_to(tmp_path).as_posix())
+    start = store.checkpoint("make a file")
+    assert start, store.disabled
+    assert not store._git("ls-tree", "-r", "--name-only", start)
+    private.write_text("after")
+    (tmp_path / "made.txt").write_text("hi")
+    assert [f["path"] for f in finish(store, start)["files"]] == ["made.txt"]
+    assert store.undo(require_end=True)[1] == [("A", "made.txt")]
+    assert private.read_text() == "after"

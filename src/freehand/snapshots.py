@@ -204,7 +204,12 @@ class _Store:
         self._flocked = False
         self._ignore_case: bool | None = None
         home = Path.home().resolve()
-        if workdir.resolve() == home or _at_root(workdir.resolve()):
+        # A project may contain FREEHAND_HOME. Never stage our own session data, locks or object store.
+        private = session.sessions_dir().parent.resolve()
+        root = workdir.resolve()
+        self._private = private.relative_to(root) if private.is_relative_to(root) else None
+        self._scope = ["--", f":(exclude,literal){self._private.as_posix()}"] if self._private else []
+        if root in (home, private) or _at_root(root):
             self.disabled = f"undo is off when working directly in {workdir}"
             self._permanent_disabled = True
 
@@ -329,7 +334,13 @@ class _Store:
         upgrade = not reuse and not policy.exists() and index.is_file()
         remove: set[str] = set()
         try:
-            pending = self._git("ls-files", "--modified", "--others", "--exclude-standard", "-z", warm=reuse or warm)
+            pending = self._git("ls-files", "--modified", "--others", "--exclude-standard", "-z",
+                                *self._scope, warm=reuse or warm)
+            if self._private:
+                # Older indexes and borrowed project trees can already contain these paths.
+                tracked = self._git("ls-files", "--cached", "-z", "--", f":(literal){self._private.as_posix()}",
+                                    warm=reuse or warm)
+                remove.update(tracked.split("\0")[:-1])
             if reuse or upgrade:
                 ignored = self._git("ls-files", "--cached", "--ignored", "--exclude-standard", "-z", warm=reuse or warm)
                 remove.update(ignored.split("\0")[:-1])
@@ -345,7 +356,7 @@ class _Store:
         changes = dict.fromkeys(pending.split("\0")[:-1])
         # Neither borrowed trees nor legacy indexes have passed our size and partial-download checks.
         if upgrade:
-            for path in self._git("ls-files", "--cached", "-z", warm=warm).split("\0")[:-1]:
+            for path in self._git("ls-files", "--cached", "-z", *self._scope, warm=warm).split("\0")[:-1]:
                 if path.lower().endswith(DOWNLOAD_SUFFIXES) or _too_large(self.workdir / path):
                     changes[path] = None
         added, skipped, links = [], [], {}
@@ -404,6 +415,8 @@ class _Store:
         if not warm and not policy.exists():
             policy.touch()
         self._worker.bytes_read = MAX_TURN_BYTES - remaining
+        if self._private:
+            skipped.append(self._private.as_posix() + "/")
         return skipped
 
     def _copy_bounded(self, source: Path, target: Path, info: os.stat_result, remaining: int) -> int | None:
@@ -552,7 +565,7 @@ class Snapshots(_Store):
         """The ignored files, and as "name/" the folders ignored as a whole. Unlike `ls-files --directory`, this does
         not name a folder that only happens to hold nothing but ignored files: a turn may add others there."""
         rows = self._git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", "--ignored=matching",
-                         "--ignore-submodules=all").split("\0")
+                         "--ignore-submodules=all", *self._scope).split("\0")
         return [row[3:] for row in rows if row.startswith("!! ")]
 
     def _left_out(self, commit: str) -> set[str]:
@@ -980,6 +993,8 @@ class Snapshots(_Store):
         try:
             for _, path in changes:
                 target = self.workdir / path
+                if self._private and (Path(path).is_relative_to(self._private) or self._private.is_relative_to(path)):
+                    raise SnapshotBlocked([path])
                 # Every path is checked before anything changes: a link on the way would carry the restore out of
                 # the working folder, so the whole restore is refused rather than done in part.
                 try:

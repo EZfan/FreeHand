@@ -97,7 +97,7 @@ def maintain(repo: Path, *, dry: bool = False, remove: Callable[[Path, str], Non
                 if oid in live:
                     live.remove(oid)
                 elif ref == PIN + oid and int(stamp) < cutoff:
-                    updates.append(f"delete {ref} {oid}")
+                    updates.append(f"delete {ref}\0{oid}\0")
             if updates:
                 actions.append(f"  {repo.name}: {len(updates)} unused snapshot references")
             # Old versions attached every snapshot to the same branch. Remove that extra root in the
@@ -107,13 +107,14 @@ def maintain(repo: Path, *, dry: bool = False, remove: Callable[[Path, str], Non
                 tip = store._git("show", "-s", "--format=%H %ct %ce", "HEAD", check=False).split()
                 if len(tip) == 3 and tip[2] == "freehand@localhost" and int(tip[1]) < cutoff:
                     actions.append(f"  {repo.name}: replace legacy snapshot chain with per-checkpoint references")
-                    updates.append(f"delete {head} {tip[0]}")
+                    updates.append(f"delete {head}\0{tip[0]}\0")
             if dry:
                 return actions
             # Pin still-live legacy commits before any old HEAD or reflog can expire.
-            updates.extend(f"update {PIN}{oid} {oid}" for oid in live)
+            updates.extend(f"update {PIN}{oid}\0{oid}\0\0" for oid in live)
             if updates:
-                store._git("update-ref", "--stdin", stdin="\n".join(updates) + "\n")
+                # Text mode would send CRLF on Windows, leaving a stray CR after each object ID.
+                store._git("update-ref", "--stdin", "-z", stdin="".join(updates))
             # Git treats the index as a live root even after the last checkpoint expires.
             if not active:
                 for name in ("index", "warm-index"):
