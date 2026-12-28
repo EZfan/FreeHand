@@ -13,6 +13,7 @@ import urllib.request
 from pathlib import Path
 
 OLD, NEW = '0.2.0', '0.2.1'
+WINDOWS_CHECK = Path(__file__).with_name('preview_windows.ps1')
 # Pin both ends: the old public release and the exact draft assets from build 52264996948.
 PACKAGES = {
     'arm64': ('Freehand-{}-arm64.dmg',
@@ -139,7 +140,16 @@ class Installation:
             if self.cli.exists():
                 shutil.rmtree(self.root / 'squashfs-root')
             run(self.app, '--appimage-extract', cwd=self.root, stdout=subprocess.DEVNULL)
-        if self.kind == 'windows':
+        if self.kind == 'windows' and version == NEW:
+            # NSIS checks for running programs under the install root. Even a CLI probe can interfere.
+            marker = self.root / 'client/setup.pid'
+            check(marker.is_file(), 'The updater did not start NSIS')
+            pid = int(marker.read_text())
+            check(pid > 0, 'Invalid installer PID')
+            setup = self.root / 'profile/updates/Freehand-Setup.exe'
+            run('pwsh', '-NoProfile', '-NonInteractive', '-File', WINDOWS_CHECK, '-App', self.app,
+                '-Setup', setup, '-ProcessId', str(pid), timeout=120)
+        elif self.kind == 'windows':
             def installed():
                 try:
                     return subprocess.check_output([self.cli, '--version'], env=env, text=True,

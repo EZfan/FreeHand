@@ -46,6 +46,20 @@ background.createBackground = (options) => {
   if (mode === 'refuse') {
     const refuse = () => { record('refused'); throw new Error('Simulated authorization refusal'); };
     options.install = options.launch = refuse;
+  } else if (kind === 'windows') {
+    // Keep the real detached launch: waiting inside Electron would change the quit under test.
+    options.launch = (file, args, opts) => {
+      assert.equal(mode, 'idle');
+      assert.equal(file, path.join(options.directory, 'Freehand-Setup.exe'));
+      assert.deepEqual(args, ['/S', '--updated']);
+      assert.equal(opts.detached, true);
+      const setup = require('node:child_process').spawn(file, args, opts);
+      setup.once('spawn', () => {
+        fs.writeFileSync(path.join(__dirname, 'setup.pid'), String(setup.pid), { flag: 'wx' });
+        record('setup-started');
+      });
+      return setup;
+    };
   } else if (kind === 'deb' || kind === 'rpm') {
     // A hosted runner has no interactive PolicyKit session. The parent separately verifies and installs the bytes.
     options.install = async (file, type) => {

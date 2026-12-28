@@ -1,4 +1,4 @@
-name: Verify v0.2.1 desktop installers (one-off)
+name: Verify v0.2.1 Windows upgrade (one-off)
 on:
   push:
     branches: [ci/desktop-021-acceptance]
@@ -14,13 +14,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The five other platforms passed in run 52280465673. Only Windows needs another run.
         include:
-          - {os: macos-15, kind: arm64}
-          - {os: macos-15-intel, kind: intel}
           - {os: windows-2025, kind: windows}
-          - {os: ubuntu-24.04, kind: AppImage}
-          - {os: ubuntu-24.04, kind: deb}
-          - {os: ubuntu-24.04, kind: rpm}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -60,6 +56,14 @@ jobs:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         if: runner.os != 'Linux'
         run: uv run --no-project --python 3.12 python -u .github/scripts/preview_acceptance.py "$KIND" installers
+      - name: Save only the isolated demo window header on startup failure
+        if: failure() && runner.os == 'Windows'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-startup-header
+          path: ${{ runner.temp }}/windows-startup-header.png
+          if-no-files-found: ignore
+          retention-days: 1
       - name: Exercise AppImage or apt under a virtual display
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}

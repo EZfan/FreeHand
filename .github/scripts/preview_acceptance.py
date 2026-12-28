@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 from preview_upgrade import upgrade
-from preview_installers import OLD, NEW, Installation, check, digest, installers, wait_for
+from preview_installers import OLD, NEW, WINDOWS_CHECK, Installation, check, digest, installers, wait_for
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'tests')]
@@ -25,16 +25,29 @@ from freehand.runtime.wsclient import WebSocket
 class Window:
     def __init__(self, process, profile):
         port = profile / 'DevToolsActivePort'
+        last = None
+
+        def stage(name):
+            nonlocal last
+            if sys.platform == 'win32' and name != last:
+                print('Desktop startup:', name)
+                last = name
 
         def page():
             check(process.poll() is None, f'Desktop exited during startup ({process.returncode})')
             try:
                 number = int(port.read_text().splitlines()[0])
                 with urllib.request.urlopen(f'http://127.0.0.1:{number}/json/list', timeout=3) as response:
-                    for tab in json.load(response):
+                    tabs = json.load(response)
+                    for tab in tabs:
                         if tab['type'] == 'page' and tab['url'].startswith('http://127.0.0.1:'):
+                            stage('local page found')
                             return tab['webSocketDebuggerUrl']
-            except (OSError, IndexError, ValueError):
+                    stage('other targets only' if tabs else 'no targets')
+            except FileNotFoundError:
+                stage('waiting for port file')
+            except (OSError, IndexError, ValueError) as error:
+                stage('debug endpoint not ready: ' + type(error).__name__)
                 return None
 
         self.ws = WebSocket(wait_for(page, 'No local desktop page'), {}, timeout=30)
@@ -57,6 +70,24 @@ class Window:
 
     def send(self, message):
         self.evaluate(f'setInput({json.dumps(message)}); document.getElementById("send").click()')
+
+
+def diagnose_startup(build, proc, profile, version):
+    # A retiring Windows service can lock its state file. Still check the window and preserve the original failure.
+    print('Desktop exit code:', proc.poll(), 'port file:', (profile / 'DevToolsActivePort').exists())
+    try:
+        state = daemon.read_state()
+        service = daemon.ping(state) if state else None
+        print('Service state:', bool(state), 'responding:', bool(service),
+              'expected version:', bool(service and service.get('version') == version))
+    except Exception as error:
+        print('Service diagnostic unavailable:', type(error).__name__)
+    if proc.returncode is None:
+        try:
+            subprocess.run(['pwsh', '-NoProfile', '-NonInteractive', '-File', WINDOWS_CHECK,
+                            '-App', build.app, '-ProcessId', str(proc.pid)], timeout=15, check=True)
+        except (OSError, subprocess.SubprocessError) as error:
+            print('Window diagnostic unavailable:', type(error).__name__)
 
 
 @contextlib.contextmanager
@@ -83,7 +114,12 @@ def opened(build, env, version, client=None):
     proc = subprocess.Popen(args, cwd=build.root, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             **options)
     try:
-        window = Window(proc, profile)
+        try:
+            window = Window(proc, profile)
+        except Exception:
+            if build.kind == 'windows' and not client:
+                diagnose_startup(build, proc, profile, version)
+            raise
         try:
             window.wait(f'view.overview.version === "{version}" && document.documentElement.dataset.theme === "light"')
             yield window
