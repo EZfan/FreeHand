@@ -3634,10 +3634,14 @@ function sessionGroups(data) {
   return [...(data?.no_project ? [data.no_project] : []), ...(data?.projects || [])];
 }
 
+function activityRows(data) {
+  return [...sessionGroups(data).flatMap((g) => g.sessions), ...(data?.pinned || []), ...(data?.activity || [])];
+}
+
 // Sessions that worked when the sidebar was last drawn and do not now: finished, here or elsewhere. The open one
 // says so itself (its turn_end); the others, with notifications on, through the system.
 function noticeFinished(data) {
-  const rows = sessionGroups(data).flatMap((p) => p.sessions);
+  const rows = activityRows(data);
   const busy = new Set(rows.filter((r) => r.busy).map((r) => r.id));
   const before = view.busyIds;
   view.busyIds = busy;
@@ -3689,7 +3693,7 @@ const liveRow = (s) => s.id === view.session && view.state?.id === s.id;
 const rowBusy = (s) => liveRow(s) ? atWork(view.state) : s.busy;
 
 function sessionTime(s) {
-  if (!rowBusy(s)) return when(s.updated);
+  if (!rowBusy(s)) return when(s.asked || s.updated);
   // Tool updates are not new turns. Either the stream or the saved request can have the newer start.
   const since = liveRow(s) ? view.state.since : null;
   return when(Math.max(since || 0, s.asked || 0) || s.updated);
@@ -3701,13 +3705,6 @@ const unreadRow = (s) => !rowBusy(s) && s.id in seen && !readingSession(s.id)
 // Something left in a session's input, kept in this browser (the server does not know of it)
 function hasDraft(id) {
   return Boolean((drafts[id] || "").trim() || draftImages[id]?.length || draftFiles[id]?.length);
-}
-
-// Status takes precedence over recency, so a finished or reviewed session cannot split the working ones.
-// Within each status, keep pinned sessions first and otherwise retain the server's order.
-function orderSessions(sessions) {
-  const rank = (s) => rowBusy(s) ? 0 : unreadRow(s) ? 1 : hasDraft(s.id) ? 2 : 3;
-  return [...sessions].sort((a, b) => rank(a) - rank(b) || Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 }
 
 function sessionRow(s, meta = sessionTime(s), project = false) {
@@ -3911,7 +3908,7 @@ function recent(items, kind, selected) {
 
 function appendSessions(box, group) {
   const kind = group.path === null ? "conversations" : "sessions";
-  const rows = recent(orderSessions(group.sessions), kind, (s) => s.id === view.session);
+  const rows = recent(group.sessions, kind, (s) => s.id === view.session);
   for (const s of rows) box.append(sessionRow(s));
   if (!rows.length) box.append(el("div", "none", group.archived ? `Only archived ${kind}` : `No ${kind} yet`));
   if (group.count > rows.length) box.append(viewAll(kind, group));
@@ -4099,7 +4096,7 @@ function drawSessionLists() {
     drawActivity();
     return;
   }
-  for (const s of orderSessions(pinned)) pinnedList.append(sessionRow(s, s.project, true));
+  for (const s of pinned) pinnedList.append(sessionRow(s, s.project, true));
   if (!none) appendSessions(conversations, loose);
   drawConversationDot();
   const shown = recent(projects, "projects", (p) => p.path === place());
@@ -4181,7 +4178,7 @@ function setupSection(id) {
 function drawActivity() {
   const counted = new Set();
   let running = 0, unread = 0;
-  for (const s of [...sessionGroups(view.overview).flatMap((g) => g.sessions), ...(view.overview?.pinned || [])]) {
+  for (const s of activityRows(view.overview)) {
     if (counted.has(s.id)) continue;
     counted.add(s.id);
     if (rowBusy(s)) running++;
