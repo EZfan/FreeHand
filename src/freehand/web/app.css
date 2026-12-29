@@ -1664,8 +1664,6 @@ dialog.settings .card.config-path .what { flex-basis: 220px; }
 @media (max-width: 760px) {
   dialog.settings [data-section="appearance"] .card { flex-wrap: wrap; row-gap: 8px; }
   dialog.settings [data-section="appearance"] .card .what { flex-basis: 128px; }
-  dialog.settings :is(.progress-scope, .suggestion-scope) { flex-direction: column; align-items: stretch; gap: 8px; }
-  dialog.settings :is(.progress-scope, .suggestion-scope) select { width: 100%; max-width: none; min-width: 0; }
   dialog.settings { width: calc(100vw - 16px); height: calc(100dvh - 16px); border-radius: var(--radius-l); }
   .settings-select { display: block; width: calc(100% - 64px); margin: 12px 16px; padding: 8px 30px 8px 10px;
     font: inherit; background-color: var(--fill); color: var(--ink); border: 0; border-radius: var(--radius-m); }
