@@ -61,6 +61,7 @@ export default {
   "$1 must be a JSON object.": "$1은(는) JSON 객체여야 합니다.",
   "$1 of $2": "$2 중 $1",
   "$1 of interface data · $2 terminals": "인터페이스 데이터 $1 · 터미널 $2개",
+  "$1 questions": "질문 $1개",
   "$1 questions for you": "사용자에게 보낸 질문 $1개",
   "$1 removed": "$1 제거됨",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -83,6 +84,7 @@ export default {
   "(next turn)": "(다음 턴)",
   "(no title)": "(제목 없음)",
   "/ commands · @ files · ! your own shell": "/ 명령어 · @ 파일 · ! 내 셸",
+  "1 question": "질문 1개",
   "1 question for you": "답변이 필요한 질문 1개",
   "7 days": "7일",
   "A blank page? The server may refuse to be framed: open it in your browser.":

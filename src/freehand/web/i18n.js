@@ -63,6 +63,7 @@
     "$1 must be a JSON object.": "$1 必须是 JSON 对象。",
     "$1 of $2": "$1 / $2",
     "$1 of interface data · $2 terminals": "界面数据 $1 · $2 个终端",
+    "$1 questions": "$1 个问题",
     "$1 questions for you": "$1 个问题等你回答",
     "$1 removed": "已移除 $1",
     ["$1 reports what is left of a plan only through the $2, which is not installed on this computer. "
@@ -84,6 +85,7 @@
     "(next turn)": "（下一轮）",
     "(no title)": "（无标题）",
     "/ commands · @ files · ! your own shell": "/ 命令 · @ 文件 · ! 你自己的 shell",
+    "1 question": "1 个问题",
     "1 question for you": "1 个问题等你回答",
     "7 days": "7 天",
     "A blank page? The server may refuse to be framed: open it in your browser.": "页面空白？服务器可能禁止嵌入，请在浏览器中打开。",

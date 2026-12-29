@@ -65,6 +65,7 @@ export default {
   "$1 must be a JSON object.": "$1 phải là một đối tượng JSON.",
   "$1 of $2": "$1 trên $2",
   "$1 of interface data · $2 terminals": "$1 dữ liệu giao diện · $2 thiết bị đầu cuối",
+  "$1 questions": "$1 câu hỏi",
   "$1 questions for you": "$1 câu hỏi dành cho bạn",
   "$1 removed": "Đã gỡ $1",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -89,6 +90,7 @@ export default {
   "(next turn)": "(lượt tiếp theo)",
   "(no title)": "(không có tiêu đề)",
   "/ commands · @ files · ! your own shell": "/ lệnh · @ tệp · ! shell của bạn",
+  "1 question": "1 câu hỏi",
   "1 question for you": "Có 1 câu hỏi dành cho bạn",
   "7 days": "7 ngày",
   "A blank page? The server may refuse to be framed: open it in your browser.":

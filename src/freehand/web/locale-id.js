@@ -64,6 +64,7 @@ export default {
   "$1 must be a JSON object.": "$1 harus berupa objek JSON.",
   "$1 of $2": "$1 dari $2",
   "$1 of interface data · $2 terminals": "$1 data antarmuka · $2 terminal",
+  "$1 questions": "$1 pertanyaan",
   "$1 questions for you": "$1 pertanyaan untuk Anda",
   "$1 removed": "$1 dihapus",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -87,6 +88,7 @@ export default {
   "(next turn)": "(giliran berikutnya)",
   "(no title)": "(tanpa judul)",
   "/ commands · @ files · ! your own shell": "/ perintah · @ berkas · ! shell Anda sendiri",
+  "1 question": "1 pertanyaan",
   "1 question for you": "1 pertanyaan untuk Anda",
   "7 days": "7 hari",
   "A blank page? The server may refuse to be framed: open it in your browser.":

@@ -64,6 +64,7 @@ export default {
   "$1 must be a JSON object.": "$1 bir JSON nesnesi olmalıdır.",
   "$1 of $2": "$1 / $2",
   "$1 of interface data · $2 terminals": "$1 arayüz verisi · $2 terminal",
+  "$1 questions": "$1 soru",
   "$1 questions for you": "Size $1 soru var",
   "$1 removed": "$1 kaldırıldı",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -87,6 +88,7 @@ export default {
   "(next turn)": "(sonraki tur)",
   "(no title)": "(başlıksız)",
   "/ commands · @ files · ! your own shell": "/ komutlar · @ dosyalar · ! kendi kabuğunuz",
+  "1 question": "1 soru",
   "1 question for you": "Sizin için 1 soru",
   "7 days": "7 gün",
   "A blank page? The server may refuse to be framed: open it in your browser.":

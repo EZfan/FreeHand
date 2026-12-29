@@ -61,6 +61,7 @@ export default {
   "$1 must be a JSON object.": "$1 は JSON オブジェクトである必要があります。",
   "$1 of $2": "$1 / $2",
   "$1 of interface data · $2 terminals": "UI データ $1 · ターミナル $2 個",
+  "$1 questions": "質問 $1 件",
   "$1 questions for you": "あなたへの質問：$1 件",
   "$1 removed": "$1 を取り除きました",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -83,6 +84,7 @@ export default {
   "(next turn)": "（次のターン）",
   "(no title)": "（無題）",
   "/ commands · @ files · ! your own shell": "/ コマンド · @ ファイル · ! 自分のシェルで実行",
+  "1 question": "質問 1 件",
   "1 question for you": "質問が 1 件あります",
   "7 days": "7 日間",
   "A blank page? The server may refuse to be framed: open it in your browser.":

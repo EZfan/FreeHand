@@ -63,6 +63,7 @@ export default {
   "$1 must be a JSON object.": "$1 має бути об’єктом JSON.",
   "$1 of $2": "$1 з $2",
   "$1 of interface data · $2 terminals": "Дані інтерфейсу: $1 · терміналів: $2",
+  "$1 questions": "Запитань: $1",
   "$1 questions for you": "Запитань до вас: $1",
   "$1 removed": "$1 прибрано",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -86,6 +87,7 @@ export default {
   "(next turn)": "(наступний хід)",
   "(no title)": "(без назви)",
   "/ commands · @ files · ! your own shell": "/ команди · @ файли · ! власна командна оболонка",
+  "1 question": "1 запитання",
   "1 question for you": "До вас 1 запитання",
   "7 days": "7 днів",
   "A blank page? The server may refuse to be framed: open it in your browser.":

@@ -187,11 +187,14 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--muted); outline-
 .primary-nav .i { width: 16px; height: 16px; color: var(--muted); }
 .nav-action.quiet-nav:not([aria-current]) { color: var(--muted); }
 #inbox > span:first-of-type { margin-right: auto; }
-#inbox.live .i path { stroke: url(#activity-flow); stroke-width: 1.9; }
+#inbox.live > .i path { stroke: url(#activity-flow); stroke-width: 1.9; }
 /* Only the running dot breathes; the green reminder stays still even while other sessions work. */
 #inbox .badge:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; height: 18px;
   color: var(--ink); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; }
-#inbox .badge::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+#inbox .badge:not(.asks)::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ok); }
+#inbox .badge.asks:not([hidden]) { gap: 5px; }
+#inbox .badge.asks .i { width: 15px; height: 15px; color: var(--pink); }
 #inbox .badge.running::before { background: linear-gradient(135deg, #ff8a2a, #ff4d8d, #7a4dff, #3a78ff);
   animation: activity-breathe 1.6s ease-in-out infinite; }
 @keyframes activity-breathe { 50% { transform: scale(.7); opacity: .55; } }

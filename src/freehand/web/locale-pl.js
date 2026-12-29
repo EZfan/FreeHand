@@ -65,6 +65,7 @@ export default {
   "$1 must be a JSON object.": "$1 musi być obiektem JSON.",
   "$1 of $2": "$1 z $2",
   "$1 of interface data · $2 terminals": "Dane interfejsu: $1 · Terminale: $2",
+  "$1 questions": "Pytania: $1",
   "$1 questions for you": "Pytania do Ciebie: $1",
   "$1 removed": "Usunięto $1",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -89,6 +90,7 @@ export default {
   "(next turn)": "(następna tura)",
   "(no title)": "(bez tytułu)",
   "/ commands · @ files · ! your own shell": "/ polecenia · @ pliki · ! własna powłoka",
+  "1 question": "1 pytanie",
   "1 question for you": "1 pytanie do Ciebie",
   "7 days": "7 dni",
   "A blank page? The server may refuse to be framed: open it in your browser.":

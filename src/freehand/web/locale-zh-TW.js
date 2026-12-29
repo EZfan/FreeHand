@@ -61,6 +61,7 @@ export default {
   "$1 must be a JSON object.": "$1 必須是 JSON 物件。",
   "$1 of $2": "$1 / $2",
   "$1 of interface data · $2 terminals": "介面資料 $1 · $2 個終端",
+  "$1 questions": "$1 個問題",
   "$1 questions for you": "$1 個問題等你回答",
   "$1 removed": "已移除 $1",
   ["$1 reports what is left of a plan only through the $2, which is not installed on this "
@@ -83,6 +84,7 @@ export default {
   "(next turn)": "（下一輪）",
   "(no title)": "（無標題）",
   "/ commands · @ files · ! your own shell": "/ 命令 · @ 檔案 · ! 你自己的 shell",
+  "1 question": "1 個問題",
   "1 question for you": "1 個問題等你回答",
   "7 days": "7 天",
   "A blank page? The server may refuse to be framed: open it in your browser.": "頁面空白？伺服器可能禁止嵌入，請在瀏覽器中開啟。",
