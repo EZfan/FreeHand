@@ -914,8 +914,6 @@ export default {
   "Ollama (local)": "Ollama (lokalnie)",
   "On": "Wł.",
   "On $1": "Na gałęzi $1",
-  "One loop, one bash tool, and a transcript the model edits itself.":
-    "Jedna pętla, jedno narzędzie bash i zapis rozmowy, który model sam edytuje.",
   "Only archived sessions": "Tylko zarchiwizowane sesje",
   "Only chosen": "Tylko wybrane",
   "Only the $1 turned on below. The service is not asked.":

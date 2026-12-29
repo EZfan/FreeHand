@@ -7213,7 +7213,7 @@ async function openSettings(tab = null, adding = null) {
         mark.alt = "";
         const words = el("div");
         words.append(el("b", "", `Freehand ${data.version}`),
-                     el("span", "", "One loop, one bash tool, and a transcript the model edits itself."));
+                     el("span", "", "Give the model a freehand!"));
         hero.append(mark, words);
         pane.append(hero, el("h3", "", "Where things are"));
         for (const [label, path] of [["Settings", data.paths.config], ["Conversations", data.paths.sessions]]) {

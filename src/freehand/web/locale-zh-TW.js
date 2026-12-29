@@ -793,7 +793,6 @@ export default {
   "Ollama (local)": "Ollama（本機）",
   "On": "開啟",
   "On $1": "已切換到 $1",
-  "One loop, one bash tool, and a transcript the model edits itself.": "一個迴圈，一個 bash 工具，一份模型自己編輯的記錄。",
   "Only archived sessions": "只有已歸檔的會話",
   "Only chosen": "只顯示選中的",
   "Only the $1 turned on below. The service is not asked.": "只有下面開啟的 $1 個，不再詢問服務。",

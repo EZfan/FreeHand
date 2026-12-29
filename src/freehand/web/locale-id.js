@@ -907,8 +907,6 @@ export default {
   "Ollama (local)": "Ollama (lokal)",
   "On": "Aktif",
   "On $1": "Di $1",
-  "One loop, one bash tool, and a transcript the model edits itself.":
-    "Satu loop, satu alat bash, dan transkrip yang disunting sendiri oleh model.",
   "Only archived sessions": "Hanya sesi yang diarsipkan",
   "Only chosen": "Hanya yang dipilih",
   "Only the $1 turned on below. The service is not asked.":

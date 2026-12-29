@@ -905,8 +905,6 @@ export default {
   "Ollama (local)": "Ollama (yerel)",
   "On": "Açık",
   "On $1": "$1 dalında",
-  "One loop, one bash tool, and a transcript the model edits itself.":
-    "Tek bir döngü, tek bir bash aracı ve modelin kendi düzenlediği bir sohbet dökümü.",
   "Only archived sessions": "Yalnızca arşivlenmiş oturumlar",
   "Only chosen": "Yalnızca seçilenler",
   "Only the $1 turned on below. The service is not asked.":

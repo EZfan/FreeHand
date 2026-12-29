@@ -912,8 +912,6 @@ export default {
   "Ollama (local)": "Ollama (локально)",
   "On": "Вкл.",
   "On $1": "В ветке $1",
-  "One loop, one bash tool, and a transcript the model edits itself.":
-    "Один цикл, один инструмент bash и журнал беседы, который модель редактирует сама.",
   "Only archived sessions": "Только архивные сессии",
   "Only chosen": "Только выбранные",
   "Only the $1 turned on below. The service is not asked.":

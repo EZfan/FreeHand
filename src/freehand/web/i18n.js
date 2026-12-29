@@ -782,7 +782,6 @@
     "Ollama (local)": "Ollama（本地）",
     "On": "开启",
     "On $1": "已切换到 $1",
-    "One loop, one bash tool, and a transcript the model edits itself.": "一个循环，一个 bash 工具，一份模型自己编辑的记录。",
     "Only archived sessions": "只有已归档的会话",
     "Only chosen": "只显示选中的",
     "Only the $1 turned on below. The service is not asked.": "只有下面打开的 $1 个，不再询问服务。",

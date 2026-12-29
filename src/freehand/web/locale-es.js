@@ -918,8 +918,6 @@ export default {
   "Ollama (local)": "Ollama (local)",
   "On": "Activado",
   "On $1": "En $1",
-  "One loop, one bash tool, and a transcript the model edits itself.":
-    "Un bucle, una herramienta bash y una transcripción que el propio modelo edita.",
   "Only archived sessions": "Solo sesiones archivadas",
   "Only chosen": "Solo la selección",
   "Only the $1 turned on below. The service is not asked.":

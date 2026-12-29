@@ -824,7 +824,6 @@ export default {
   "Ollama (local)": "Ollama(로컬)",
   "On": "켜기",
   "On $1": "$1에서 작업",
-  "One loop, one bash tool, and a transcript the model edits itself.": "루프 하나, bash 도구 하나, 그리고 모델이 직접 편집하는 대화 기록.",
   "Only archived sessions": "보관된 세션만",
   "Only chosen": "선택한 항목만",
   "Only the $1 turned on below. The service is not asked.": "아래에서 활성화한 모델 $1개만 표시합니다. 서비스에 모델 목록을 요청하지 않습니다.",

@@ -907,8 +907,6 @@ export default {
   "Ollama (local)": "Ollama (cục bộ)",
   "On": "Bật",
   "On $1": "Trên $1",
-  "One loop, one bash tool, and a transcript the model edits itself.":
-    "Một vòng lặp, một công cụ bash và một bản ghi hội thoại do mô hình tự chỉnh sửa.",
   "Only archived sessions": "Chỉ các phiên đã lưu trữ",
   "Only chosen": "Chỉ các mục đã chọn",
   "Only the $1 turned on below. The service is not asked.": "Chỉ $1 mô hình được bật bên dưới. Không truy vấn dịch vụ.",
